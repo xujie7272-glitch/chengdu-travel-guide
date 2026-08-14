@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="成都旅游攻略：打卡地图 · 景点清单 · 天气 · 本地AI助手">
+  <title>成都旅游攻略 · 锦官城</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/MarkerCluster.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/MarkerCluster.Default.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- 头部：毛玻璃吸顶（apple-design 结构性区域更重） -->
+  <header class="hdr">
+    <div class="hdr-in">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🐼</div>
+        <div>
+          <h1>成都旅游攻略</h1>
+          <div class="sub">锦官城 · 吃住行玩一手掌握</div>
+        </div>
+      </div>
+      <div class="hdr-info" aria-label="当前时间">
+        <span id="clockDate">--</span>
+        <strong id="clockTime">--:--:--</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- 打卡点筛选（仿参考站「站点筛选」chips） -->
+    <section class="chips-bar" aria-label="打卡点筛选">
+      <div class="chips-title">打卡点筛选</div>
+      <div id="chipRow" class="chips"></div>
+      <div class="chips-extra">
+        <span id="checkinSummary" class="chip-ghost">--</span>
+        <button id="btnReload" class="icon-btn" title="刷新数据" aria-label="刷新数据">⟳</button>
+      </div>
+    </section>
+
+    <!-- 地图（Leaflet + CARTO 暗色瓦片） -->
+    <section class="card map-card">
+      <div class="card-hd">
+        <h2>打卡地图</h2>
+        <span class="card-sub">点击标记打卡 · 金色为已打卡</span>
+      </div>
+      <div id="map" class="map" role="application" aria-label="成都景点地图"></div>
+    </section>
+
+    <!-- 打卡点卡片网格 -->
+    <section class="card">
+      <div class="card-hd">
+        <h2>打卡清单</h2>
+        <span class="card-sub" id="listHint">--</span>
+      </div>
+      <div id="spotsGrid" class="spots-grid"></div>
+    </section>
+
+    <!-- 统计图表（ECharts） -->
+    <section class="charts-row" aria-label="打卡统计">
+      <div class="card chart-cell">
+        <div class="card-hd"><h2>打卡进度</h2></div>
+        <div id="chartProgress" class="chart"></div>
+      </div>
+      <div class="card chart-cell">
+        <div class="card-hd"><h2>分类分布</h2></div>
+        <div id="chartCategory" class="chart"></div>
+      </div>
+      <div class="card chart-cell">
+        <div class="card-hd"><h2>近7日打卡趋势</h2></div>
+        <div id="chartTrend" class="chart"></div>
+      </div>
+    </section>
+
+    <!-- 出行指数（仿参考站「钓鱼指数」） -->
+    <section class="card index-card">
+      <div class="card-hd">
+        <h2>出行指数</h2>
+        <span class="card-sub" id="indexNote">依据降雨/气温/天气/时段综合评分</span>
+      </div>
+      <div id="travelIndex" class="index-body"></div>
+    </section>
+
+    <!-- 天气预报（Open-Meteo，同参考站交互） -->
+    <section class="card">
+      <div class="card-hd">
+        <h2>天气预报</h2>
+        <span class="card-sub">数据源 <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · 点击日期卡片查看详情</span>
+      </div>
+      <div id="weatherDays" class="scroll-strip"></div>
+      <h3 class="sub-hd">24 小时天气</h3>
+      <div id="weatherHours" class="scroll-strip"></div>
+    </section>
+
+    <!-- AI 助手（本地规则引擎） -->
+    <section class="card chat-card">
+      <div class="card-hd">
+        <h2>AI 智能分析</h2>
+        <span class="card-sub">本地规则引擎 · 基于当前天气与景点数据</span>
+      </div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+      <div id="chatQuick" class="chat-quick">
+        <button class="qchip" data-q="今天适合去哪">今天适合去哪</button>
+        <button class="qchip" data-q="推荐文化类的景点">推荐文化类</button>
+        <button class="qchip" data-q="吃什么好">吃什么好</button>
+        <button class="qchip" data-q="三日路线推荐">三日路线</button>
+        <button class="qchip" data-q="下雨怎么办">下雨怎么办</button>
+      </div>
+      <form id="chatForm" class="chat-form" autocomplete="off">
+        <input id="chatInput" type="text" placeholder="问问成都去哪玩、吃什么…" aria-label="问题输入">
+        <button type="submit" class="send-btn">发送</button>
+      </form>
+    </section>
+
+  </main>
+
+  <footer class="ftr">
+    <span>数据源：高德开放平台 POI · <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> 天气</span>
+    <span>地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a></span>
+    <span>打卡记录存于本地数据库 · 天气数据每小时整点更新</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/leaflet.markercluster.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

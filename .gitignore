@@ -1,0 +1,21 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# 测试缓存
+.pytest_cache/
+
+# 本地配置与数据
+.env
+data/*.db
+data/*.db-journal
+
+# 工具内部文件
+.zcode/
